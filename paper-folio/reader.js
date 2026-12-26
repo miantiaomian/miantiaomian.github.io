@@ -9,7 +9,9 @@ async function mountBook(coverURL, art) {
   const image = url => {const i = new Image(); i.src = url; return i};
   const cover = image(coverURL);
   await cover.decode();
-  let pos = 0, moving = false, drag = null, unit, offset;
+  const pageNumber = Number(location.hash.match(/^#page-(\d+)$/)?.[1]);
+  let pos = pageNumber >= 1 && pageNumber <= art.length ? Math.ceil(pageNumber/2) : 0;
+  let moving = false, drag = null, unit, offset;
   const pictures = [];
   const cache = new Map();
   // Load the adjacent spreads while the reader is looking at the current one.
@@ -227,4 +229,6 @@ async function mountBook(coverURL, art) {
   });
   addEventListener('resize',resize);resize();
 }
-mountBook('cover.webp',Array.from({length:30},(_,i)=>'pages/'+String(i+1).padStart(2,'0')+'.webp'));
+const artwork = Array.from({length:31},(_,i)=>'pages/'+String(i+1).padStart(2,'0')+'.webp');
+if (artwork.length % 2) artwork.push(null);
+mountBook('cover.webp', artwork);
